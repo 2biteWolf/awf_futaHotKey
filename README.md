@@ -66,7 +66,7 @@ Access the settings window or the web-based customizer via a right-click on the 
 **You can also use the mouse wheel to switch between presets or categories.**
 
 
-A screenshot's application's windows can be found at the bottom of this file.
+A screenshot's can be found at the bottom of this file.
 
 
 
