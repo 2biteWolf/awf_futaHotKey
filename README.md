@@ -5,6 +5,8 @@ _Portable Windows hold-to-open launcher. No installer._
 # Description
 
 This is **Windows portable app** for the convenient and rapid creation and use of shortcuts to frequently accessed applications, folders, and links—without the need to open File Explorer, a browser, or a console.
+
+
 The core concept is a "hotbar," **similar to the skill bars found in RPGs or other games**.
 By holding down the right mouse button **(RMB)** for a set duration—with both the delay and the visual display being customizable—a radial **cross-shaped** menu appears. You can then select a category _(folders, links, or apps)_ using the **WASD keys** and trigger a pre-configured shortcut by pressing one of the number keys (1–6).
 
