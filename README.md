@@ -34,7 +34,7 @@ Settings and binds live under:
 - Edit names, bank kinds (folder | app | links), presets 1–6, theme/scales. SAVE.
 - THEME is per preset. Switch 1–6: whole HUD/Master recolours.
 
-###USE
+### USE
 
 
 - Hold right mouse (default 1000ms) anywhere → HUD
