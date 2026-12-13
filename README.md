@@ -91,7 +91,7 @@ Settings and binds live under:
 **Optional: delete Documents\AW_futaHotKey\ if you want a full wipe.**
 
 
-#App windows screenshots
+# App windows screenshots
 
 <img width="1100" height="608" alt="Screenshot 2026-12-05 194700" src="https://github.com/user-attachments/assets/5074eedf-6167-4070-ac27-eed80a2dde9b" />
 
