@@ -1,0 +1,2 @@
+# awf_futaHotKey
+

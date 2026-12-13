@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AW_futaHotKey Master</title>
+<style>
+@font-face{font-family:VT323;src:url("assets/VT323-Regular.ttf") format("truetype"),url("/assets/VT323-Regular.ttf") format("truetype");font-display:swap}
+:root{
+  --bg:#0d0b12;--fill:#222034;--panel:#2e2c42;--cell:#1a1826;--lime:#99e550;--muted:#6a8a4a;
+  --kw:84px;--kh:72px;--kg:6px;--qw:42px;--qh:36px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%;background:var(--bg);color:var(--lime);font-family:VT323,Consolas,monospace}
+body{padding:24px 24px 80px}
+button,input{font-family:inherit;color:inherit;background:transparent;border:0;border-radius:0;outline:none}
+button:not(:disabled),[role="button"]{cursor:pointer}
+.wrap{max-width:980px;margin:0 auto}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:18px}
+.brand{font-size:22px;letter-spacing:1px;margin-right:8px}
+.brand small{display:block;color:var(--muted);font-size:14px}
+.pnums{display:flex;gap:6px}
+.pnum{
+  width:44px;height:44px;border:1px solid var(--lime);background:var(--fill);
+  color:var(--lime);font-size:22px;line-height:1;display:grid;place-items:center;position:relative
+}
+.pnum.on{background:var(--lime);color:var(--bg)}
+.pnum .dot{position:absolute;left:4px;right:4px;bottom:3px;height:4px}
+.pname{
+  width:180px;height:44px;border:1px solid var(--lime);background:var(--fill);
+  color:var(--lime);font-size:18px;padding:0 10px
+}
+.tools{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap}
+.chip{
+  height:44px;padding:0 14px;border:1px solid var(--lime);background:var(--fill);
+  color:var(--lime);font-size:16px
+}
+.chip.on{background:var(--lime);color:var(--bg)}
+.chip.ghost{color:var(--muted)}
+.stat{color:var(--muted);font-size:14px;min-width:140px}
+.hud{
+  display:flex;flex-wrap:wrap;align-items:flex-start;gap:14px;
+  margin:8px 0 22px
+}
+.cluster{
+  --ox:calc(var(--qw) + var(--kg));--oy:calc(var(--qh) + var(--kg));
+  position:relative;width:calc(var(--kw)*3 + var(--kg)*2 + var(--ox)*2);
+  height:calc(var(--kh)*3 + var(--kg)*2 + var(--oy)*2);flex:0 0 auto
+}
+.key{
+  position:absolute;width:var(--kw);height:var(--kh);
+  border:1px solid var(--lime);background:var(--fill);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px
+}
+.key .k{font-size:20px;line-height:1}
+.key .c{font-size:14px;color:var(--muted);line-height:1}
+.key.on{background:var(--panel)}
+.key.hot{background:var(--lime);color:var(--bg)}
+.key.hot .c{color:var(--bg)}
+.key-q{
+  width:var(--qw);height:var(--qh);
+  left:calc(var(--ox) + var(--kw) - var(--qw));top:calc(var(--oy) + var(--kh) - var(--qh))
+}
+.key-q .k{font-size:22px}
+.key-w{left:calc(var(--ox) + var(--kw) + var(--kg));top:var(--oy)}
+.key-a{left:var(--ox);top:calc(var(--oy) + var(--kh) + var(--kg))}
+.key-t{left:calc(var(--ox) + var(--kw) + var(--kg));top:calc(var(--oy) + var(--kh) + var(--kg))}
+.key-d{left:calc(var(--ox) + (var(--kw) + var(--kg))*2);top:calc(var(--oy) + var(--kh) + var(--kg))}
+.key-s{left:calc(var(--ox) + var(--kw) + var(--kg));top:calc(var(--oy) + (var(--kh) + var(--kg))*2)}
+.cvt{
+  position:absolute;width:var(--qw);height:var(--qh);padding:0;
+  border:1px solid var(--lime);background:var(--fill);color:var(--lime);
+  display:grid;place-items:center
+}
+.cvt svg{width:72%;height:72%;display:block}
+.cvt:hover{background:var(--panel)}
+.cvt-w{
+  left:calc(var(--ox) + var(--kw) + var(--kg) + (var(--kw) - var(--qw))/2);
+  top:0
+}
+.cvt-a{
+  left:0;
+  top:calc(var(--oy) + var(--kh) + var(--kg) + (var(--kh) - var(--qh))/2)
+}
+.cvt-d{
+  left:calc(var(--ox) + (var(--kw) + var(--kg))*2 + var(--kw) + var(--kg));
+  top:calc(var(--oy) + var(--kh) + var(--kg) + (var(--kh) - var(--qh))/2)
+}
+.cvt-s{
+  left:calc(var(--ox) + var(--kw) + var(--kg) + (var(--kw) - var(--qw))/2);
+  top:calc(var(--oy) + (var(--kh) + var(--kg))*2 + var(--kh) + var(--kg))
+}
+.panel{
+  border:1px solid var(--lime);background:var(--fill);padding:10px;
+  min-width:432px
+}
+.panel h2{font-size:14px;color:var(--muted);font-weight:400;margin-bottom:8px;letter-spacing:1px}
+.grid{display:grid;grid-template-columns:repeat(3,132px);gap:8px}
+.grid.links{grid-template-columns:1fr;min-width:360px}
+.panel.links{min-width:380px}
+.linkrow{
+  position:relative;display:flex;align-items:center;gap:10px;
+  height:40px;border:1px solid var(--lime);background:#1a1826;
+  padding:0 10px;cursor:pointer
+}
+.linkrow.sel{outline:1px solid var(--lime);outline-offset:-2px;background:var(--panel)}
+.linkrow .n{color:var(--muted);font-size:16px;min-width:16px}
+.linkrow .lab{
+  flex:1;font-size:16px;color:var(--lime);white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis
+}
+.linkrow.empty .lab{color:var(--muted)}
+.linkrow .trash{
+  position:static;display:none;width:18px;height:18px;flex:0 0 auto;
+  background:#000;border:1px solid #000;place-items:center
+}
+.linkrow:hover .trash{display:grid}
+.linkrow .hbar{
+  position:absolute;left:0;bottom:0;height:3px;width:0;background:#e05050;
+  pointer-events:none
+}
+.cell{
+  position:relative;width:132px;height:148px;border:1px solid var(--lime);
+  background:#1a1826;padding:6px 6px 8px
+}
+.cell.sel{outline:1px solid var(--lime);outline-offset:-2px;background:var(--panel)}
+.cell .n{position:absolute;left:6px;top:4px;color:var(--muted);font-size:16px}
+.cell .thumb{width:56px;height:56px;margin:22px auto 6px;display:grid;place-items:center}
+.fold{width:56px;height:44px;position:relative}
+.fold .tab{position:absolute;left:0;top:0;width:22px;height:10px;background:var(--tab,#3a3848)}
+.fold .body{position:absolute;left:0;top:8px;width:56px;height:34px;background:var(--body,#2e2c42)}
+.appmark{
+  width:56px;height:56px;border:1px solid var(--lime);background:var(--panel);
+  display:grid;place-items:center;font-size:20px
+}
+.cell .lab{
+  font-size:14px;line-height:1.15;color:var(--lime);text-align:center;
+  height:36px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical
+}
+.cell.empty .lab{color:var(--muted)}
+.trash{
+  position:absolute;top:4px;right:4px;width:18px;height:18px;
+  background:#000;border:1px solid #000;display:none;place-items:center
+}
+.cell:hover .trash{display:grid}
+.trash svg{width:12px;height:12px}
+.hbar{
+  position:absolute;left:0;bottom:0;height:3px;width:0;background:#e05050;
+  pointer-events:none
+}
+.edit{
+  display:none;align-items:center;gap:8px;margin:0 0 22px;flex-wrap:wrap
+}
+.edit.show{display:flex}
+.edit input{
+  height:36px;min-width:220px;border:1px solid var(--lime);background:var(--fill);
+  color:var(--lime);font-size:16px;padding:0 10px
+}
+.ico{
+  width:36px;height:36px;border:1px solid var(--lime);background:var(--fill);
+  display:grid;place-items:center;font-size:20px
+}
+.ico.ok{color:var(--lime)}
+.ico.no{color:#e05050}
+.tints{display:flex;gap:4px}
+.sw{width:22px;height:22px;border:1px solid var(--lime)}
+.sw.on{outline:1px solid #fff;outline-offset:1px}
+.set{border:1px solid var(--lime);background:var(--fill);padding:16px}
+.set h1{font-size:22px;font-weight:400}
+.set .sub{color:var(--muted);font-size:14px;margin-bottom:12px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.tab{height:34px;padding:0 14px;border:1px solid var(--lime);background:var(--fill);font-size:16px}
+.tab.on{background:var(--lime);color:var(--bg)}
+.pane{display:none}
+.pane.on{display:block}
+.row{margin-bottom:14px}
+.lbl{font-size:14px;color:var(--muted);margin-bottom:6px;letter-spacing:1px}
+.slider{height:8px;background:var(--panel);border:1px solid var(--lime);position:relative;cursor:pointer}
+.slider i{position:absolute;top:-5px;width:4px;height:16px;background:var(--lime)}
+.checks{display:flex;flex-wrap:wrap;gap:8px}
+.swatchrow{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.swatchrow span{width:90px;color:var(--muted);font-size:16px}
+.swatchrow .bar{flex:1;height:36px;border:1px solid var(--lime);display:grid;place-items:center;font-size:16px;position:relative}
+.swatchrow input[type=color]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.savebar{display:flex;align-items:center;gap:10px;margin-top:16px}
+.savebar .chip{height:48px;font-size:18px}
+.log{
+  position:fixed;left:0;right:0;bottom:0;min-height:28px;
+  background:var(--fill);border-top:1px solid var(--lime);
+  color:var(--lime);font-size:14px;padding:6px 16px;display:flex;justify-content:space-between;gap:12px
+}
+.gate{
+  border:1px solid var(--lime);background:var(--fill);padding:16px;margin-bottom:16px;
+  display:flex;flex-wrap:wrap;align-items:center;gap:12px
+}
+.gate p{color:var(--muted);font-size:15px;line-height:1.3;flex:1;min-width:220px}
+@media(max-width:640px){
+  body{padding:12px 12px 72px}
+  .panel{min-width:0;width:100%}
+  .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .cell{width:auto;height:132px}
+  .cluster{transform:scale(.85);transform-origin:top left;margin-bottom:-24px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand">AW_futaHotKey<small>MASTER</small></div>
+    <div class="pnums" id="pnums"></div>
+    <button class="chip" id="btnClearPreset" type="button" title="Clear binds on this preset only">CLEAR</button>
+    <input class="pname" id="pname" maxlength="24" spellcheck="false" placeholder="PRESET NAME">
+    <div class="tools">
+      <button class="chip" id="btnFolder" type="button">OPEN DATA</button>
+      <button class="chip" id="btnReload" type="button">RELOAD</button>
+      <button class="chip" id="btnSave" type="button">SAVE</button>
+      <button class="chip" id="btnSaveAs" type="button">SAVE AS</button>
+      <button class="chip" id="btnLoadFile" type="button">LOAD FILE</button>
+    </div>
+  </div>
+  <div class="gate" id="gate">
+    <p>Open via tray / Open-Master.bat. Config lives in Documents\\AW_futaHotKey\\config.ini (survives program updates).</p>
+    <button class="chip on" id="btnFolder2" type="button">OPEN FOLDER</button>
+  </div>
+
+  <div class="hud">
+    <div class="cluster" id="cluster">
+      <button class="cvt cvt-w" data-cvt="w" type="button" title="Convert W bank"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg></button>
+      <button class="cvt cvt-a" data-cvt="a" type="button" title="Convert A bank"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg></button>
+      <button class="cvt cvt-d" data-cvt="d" type="button" title="Convert D bank"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg></button>
+      <button class="cvt cvt-s" data-cvt="s" type="button" title="Convert S bank"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg></button>
+      <button class="key key-q" data-k="q" type="button"><span class="k">Q</span></button>
+      <button class="key key-w" data-k="w" type="button"><span class="k">W</span><span class="c">FOLDER</span></button>
+      <button class="key key-a" data-k="a" type="button"><span class="k">A</span><span class="c">APP</span></button>
+      <button class="key key-t" data-k="~" type="button"><span class="k">~</span><span class="c">OFF</span></button>
+      <button class="key key-d" data-k="d" type="button"><span class="k">D</span><span class="c">FOLDER</span></button>
+      <button class="key key-s" data-k="s" type="button"><span class="k">S</span><span class="c">APP</span></button>
+    </div>
+    <div class="panel" id="panel">
+      <h2 id="phead">W  FOLDER</h2>
+      <div class="grid" id="grid"></div>
+    </div>
+  </div>
+
+  <div class="edit" id="edit">
+    <input id="ename" maxlength="48" spellcheck="false" placeholder="NAME">
+    <input id="epath" maxlength="512" spellcheck="false" placeholder="URL / PATH" style="display:none;min-width:320px">
+    <div class="tints" id="tints"></div>
+    <button class="ico ok" id="ok" type="button" title="Apply">✓</button>
+    <button class="ico no" id="cancel" type="button" title="Cancel">✕</button>
+  </div>
+
+  <div class="set">
+    <h1>SETTINGS</h1>
+    <div class="sub">Same keys as the tray window. SAVE writes Documents\AW_futaHotKey\config.ini. The running app reloads it.</div>
+    <div class="tabs" id="tabs">
+      <button class="tab on" data-tab="general" type="button">GENERAL</button>
+      <button class="tab" data-tab="hud" type="button">HUD</button>
+      <button class="tab" data-tab="theme" type="button">THEME</button>
+      <button class="tab" data-tab="system" type="button">SYSTEM</button>
+    </div>
+    <div class="pane on" data-pane="general">
+      <div class="row"><div class="lbl">HOLD MS</div>
+        <div class="checks" id="holdChips"></div>
+      </div>
+      <div class="row"><div class="lbl" id="holdLbl">HOLD 1000 ms</div>
+        <div class="slider" id="holdSl"><i></i></div>
+      </div>
+      <div class="row checks" id="genChecks"></div>
+    </div>
+    <div class="pane" data-pane="hud">
+      <div class="row"><div class="lbl" id="scLbl">OVERALL SCALE 125%</div><div class="slider" id="scSl"><i></i></div></div>
+      <div class="row"><div class="lbl" id="txLbl">TEXT SCALE 125%</div><div class="slider" id="txSl"><i></i></div></div>
+      <div class="row"><div class="lbl" id="clLbl">CELL / THUMB SCALE 125%</div><div class="slider" id="clSl"><i></i></div></div>
+      <div class="row"><div class="lbl" id="ovLbl">OVERLAY 70</div><div class="slider" id="ovSl"><i></i></div></div>
+      <div class="row"><div class="lbl" id="swLbl">SETTINGS WINDOW 125%</div><div class="slider" id="swSl"><i></i></div></div>
+      <div class="row"><button class="chip" id="chkCharge" type="button">[x]  HOLD PROCESS</button></div>
+    </div>
+    <div class="pane" data-pane="theme">
+      <div class="lbl">THIS PRESET ONLY · live on the page · SAVE writes it</div>
+      <div class="row checks" id="themeDots"></div>
+      <div id="swatches"></div>
+      <div class="row"><button class="chip" id="themeReset" type="button">RESET</button></div>
+      <div class="row"><div class="lbl" id="brLbl">BRIGHTNESS 0</div><div class="slider" id="brSl"><i></i></div></div>
+      <div class="row"><div class="lbl" id="ctLbl">CONTRAST 0</div><div class="slider" id="ctSl"><i></i></div></div>
+    </div>
+    <div class="pane" data-pane="system">
+      <div class="lbl">VERSION 1.0.21 · THEME PER PRESET · PORTABLE</div>
+      <div class="row"><button class="chip" id="btnCopyLog" type="button">COPY LOG</button></div>
+      <div class="row"><button class="chip" id="btnClear" type="button">CLEAR APP / FOLDERS</button></div>
+      <div class="row checks">
+        <button class="chip" id="chkApps" type="button">[x]  APPS</button>
+        <button class="chip" id="chkFolds" type="button">[x]  FOLDERS</button>
+      </div>
+      <div class="row">
+        <button class="chip" id="btnReset" type="button">RESET APP SETTINGS</button>
+        <div class="sub">does not delete saved binds · wipe all: _fTools\Clear-All-Data.bat</div>
+      </div>
+    </div>
+    <div class="savebar">
+      <button class="chip on" id="btnSave2" type="button">SAVE</button>
+      <button class="chip" id="btnSaveAs2" type="button">SAVE AS</button>
+      <button class="chip" id="btnLoadFile2" type="button">LOAD FILE</button>
+      <button class="chip" id="btnAllData" type="button">ALL DATA</button>
+      <span class="stat" id="saveHint">Documents\AW_futaHotKey</span>
+    </div>
+  </div>
+</div>
+<div class="log"><span id="logline">MASTER  ready</span><span id="conn">OFF</span></div>
+
+<script>
+(function(){
+const BANKS=["w","a","s","d"];
+const KIND_DEF={w:"folder",d:"folder",a:"app",s:"app"};
+function defaultKinds(){ return {w:"folder",d:"folder",a:"app",s:"app"}; }
+function cloneKinds(k){ k=k||defaultKinds(); return {w:k.w||KIND_DEF.w,a:k.a||KIND_DEF.a,s:k.s||KIND_DEF.s,d:k.d||KIND_DEF.d}; }
+function kindOf(b){ const k=(S.kinds&&S.kinds[b])||KIND_DEF[b]||"app"; return normKind(k); }
+function capOf(b){ const k=kindOf(b); return k==="folder"?"FOLDER":(k==="links"?"LINKS":"APP"); }
+/* Architecture mirror (AHK SetPresetGroupData):
+   Banks: folder | app | links modules → saved preset data → initLinkPaths → checkLostPaths → drawBanksUi → refreshIfChanged
+   Presets: switchP = storeSkin → setPresetGroupData
+   Config load: parseIni end → setPresetGroupData
+   Browser cannot FileExist — checkLostPaths soft-clears empty/obviously-bad; AHK heals on load. */
+function normKind(k){
+  k=String(k||"").toLowerCase();
+  if(k==="folder") return "folder";
+  if(k==="links"||k==="link") return "links";
+  return "app";
+}
+function isUrl(p){ return /^https?:\/\//i.test(String(p||"").trim()) || /^file:\/\//i.test(String(p||"").trim()); }
+function normUrl(u){
+  u=String(u||"").trim();
+  if(!u) return "";
+  if(isUrl(u)) return u;
+  if(/^[a-z0-9][a-z0-9.-]*\.[a-z]{2,}(\/|$)/i.test(u)) return "https://"+u;
+  if(u.indexOf("://")<0 && u.indexOf(":\\")<0 && u.slice(0,2)!=="\\") return "https://"+u;
+  return u;
+}
+function initLinkPaths(snap){ S.layout=cloneL(snap||emptyLayout()); }
+function checkLostPaths(){
+  // AHK CheckLostPaths heals via FileExist/DirExist; Master only clears empty-looking / blank-path junk.
+  // links: keep http(s)/file URLs; never FileExist-clear them here.
+  let changed=false;
+  for(const b of BANKS){
+    const kind=kindOf(b);
+    for(const c of S.layout[b]){
+      if(!c.path) continue;
+      const p=String(c.path).trim();
+      if(!p || p==="?" || p==="undefined" || p==="null"){
+        c.path=""; c.label=""; c.tint=0; changed=true;
+        continue;
+      }
+      if(kind==="links" && !(isUrl(p) || isUrl(normUrl(p)))){
+        // leave non-URL strings for Master edit; AHK PathValid may clear on load
+        void 0;
+      }
+    }
+  }
+  return changed;
+}
+function drawBanksUi(){ paint(); }
+function refreshIfChanged(changed){
+  if(!changed) return;
+  storeSkin(S.preset-1);
+  S.dirty=true;
+  log("HEAL/LOST paths fixed");
+  drawBanksUi();
+}
+function setPresetGroupData(n){
+  n=Math.min(6,Math.max(1,n|0));
+  S.preset=n;
+  const pr=S.presets[n-1];
+  S.kinds=cloneKinds(pr.kinds||defaultKinds());
+  for(const b of BANKS) S.kinds[b]=normKind(S.kinds[b]);
+  initLinkPaths(pr.layout);
+  const lost=checkLostPaths();
+  S.theme=pr.theme||"default";
+  S.pal=clonePal(pr.pal||PAL_DEF);
+  S.bright=pr.bright|0; S.contrast=pr.contrast|0;
+  applyTheme();
+  if(lost){ storeSkin(S.preset-1); S.dirty=true; log("HEAL/LOST paths fixed"); }
+  drawBanksUi();
+  return lost;
+}
+const BODY=["e0c04a","6a8a4a","3d6ea8","8a4a6a","8a6a4a","4a6a8a"];
+const TAB=["c9a227","99e550","7eb3e8","e55099","e5c550","50a0e5"];
+const PAL_DEF={bg:"0d0b12",fill:"222034",accent:"99e550",muted:"6a8a4a"};
+const SCALE=[0.8,0.9,1,1.25,1.5];
+const SLBL=["80","90","100","125","150"];
+const TRASH='<svg viewBox="0 0 12 12" fill="none"><path d="M3 3h6l-.5 8H3.5L3 3z" stroke="#e05050" stroke-width="1"/><path d="M2 3h8M5 3V2h2v1" stroke="#e05050" stroke-width="1"/></svg>';
+
+function emptyLayout(){
+  const l={};
+  for(const b of BANKS) l[b]=Array.from({length:6},()=>({label:"",path:"",tint:0}));
+  return l;
+}
+function cloneL(l){
+  if(!l) return emptyLayout();
+  const o={};
+  for(const b of BANKS) o[b]=l[b].map(c=>({label:c.label,path:c.path,tint:c.tint|0}));
+  return o;
+}
+function clonePal(p){ p=p||PAL_DEF; return {bg:p.bg,fill:p.fill,accent:p.accent,muted:p.muted}; }
+function emptySkin(){ return {theme:"default", pal:clonePal(PAL_DEF), bright:0, contrast:0, kinds:defaultKinds()}; }
+function storeSkin(i){
+  const pr=S.presets[i];
+  pr.theme=S.theme; pr.pal=clonePal(S.pal); pr.bright=S.bright; pr.contrast=S.contrast; pr.layout=cloneL(S.layout); pr.kinds=cloneKinds(S.kinds); pr.saved=true;
+}
+function applySkin(i){
+  // Slim apply (no paint); prefer setPresetGroupData for full pipeline
+  const pr=S.presets[i];
+  S.theme=pr.theme||"default";
+  S.pal=clonePal(pr.pal||PAL_DEF);
+  S.bright=pr.bright|0; S.contrast=pr.contrast|0;
+  initLinkPaths(pr.layout);
+  S.kinds=cloneKinds(pr.kinds||defaultKinds());
+  for(const b of BANKS) S.kinds[b]=normKind(S.kinds[b]);
+  applyTheme();
+}
+function hexRGB(h){ h=String(h).replace("#",""); return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]; }
+function toHex(r,g,b){ const c=n=>("0"+Math.max(0,Math.min(255,Math.round(n))).toString(16)).slice(-2); return c(r)+c(g)+c(b); }
+function tuneHex(hex){
+  const [r,g,b]=hexRGB(hex); const k=1+S.contrast/100; const br=S.bright*255/100;
+  return toHex((r-128)*k+128+br,(g-128)*k+128+br,(b-128)*k+128+br);
+}
+
+const S={
+  holdMs:1000,pauseInGame:true,manualMute:false,autostart:true,
+  scale:4,textScale:4,cellScale:4,overlay:85,setScale:4,
+  bright:0,contrast:0,clearApps:true,clearFolders:true,hints:true,charge:true,
+  theme:"default",pal:{...PAL_DEF},
+  preset:1,slot:"w",
+  presets:Array.from({length:6},(_,i)=>({name:"P"+(i+1),saved:false,layout:emptyLayout(),...emptySkin()})),
+  kinds:defaultKinds(),
+  connected:false,dirty:false,logs:[]
+};
+S.layout=cloneL(S.presets[0].layout);
+S.kinds=cloneKinds(S.presets[0].kinds);
+
+let dirHandle=null, edit=null, hold=null, tab="general";
+
+function log(msg){
+  const t=new Date().toTimeString().slice(0,8);
+  const line=t+"  "+msg;
+  S.logs.unshift(line);
+  if(S.logs.length>40) S.logs.pop();
+  document.getElementById("logline").textContent=line;
+}
+function markDirty(){
+  storeSkin(S.preset-1);
+  S.dirty=true;
+  applyTheme();
+  document.getElementById("saveHint").textContent="unsaved";
+}
+
+function applyTheme(){
+  const p=S.pal;
+  const acc="#"+tuneHex(p.accent), bg="#"+tuneHex(p.bg), fill="#"+tuneHex(p.fill), mu="#"+tuneHex(p.muted);
+  const r=document.documentElement.style;
+  r.setProperty("--bg",bg); r.setProperty("--fill",fill);
+  r.setProperty("--lime",acc); r.setProperty("--muted",mu);
+  document.body.style.background=bg;
+}
+
+function parseIni(text){
+  const map={};
+  let sec="";
+  for(const raw of String(text||"").split(/\r?\n/)){
+    const line=raw.trim();
+    if(!line || line[0]===";" || line[0]==="#") continue;
+    if(line[0]==="[" && line.endsWith("]")){ sec=line.slice(1,-1).toLowerCase(); map[sec]=map[sec]||{}; continue; }
+    const i=line.indexOf("=");
+    if(i<0||!sec) continue;
+    map[sec][line.slice(0,i).trim().toLowerCase()]=line.slice(i+1);
+  }
+  const g=(s,k,d)=>{ const v=map[s]&&map[s][k]; return v==null||v===""?d:v; };
+  const b01=(s,k,d)=>g(s,k,d?"1":"0")==="1";
+  const cellFrom=(sec,b,i)=>({
+    label:g(sec,b+i+"_label",""),
+    path:g(sec,b+i+"_path",""),
+    tint:+g(sec,b+i+"_tint","0")||0
+  });
+  const cellBank=(b,i)=>({
+    label:g(b,i+"_label",""),
+    path:g(b,i+"_path",""),
+    tint:+g(b,i+"_tint","0")||0
+  });
+  const countPaths=(lay)=>{
+    let n=0; for(const b of BANKS) for(const c of lay[b]) if(c.path) n++; return n;
+  };
+  S.holdMs=+g("settings","holdms","1000")||1000;
+  S.pauseInGame=b01("settings","pauseingame",true);
+  S.manualMute=b01("settings","manualmute",false);
+  S.autostart=b01("settings","autostart",true);
+  S.scale=Math.min(5,Math.max(1,+g("settings","scale","3")||3));
+  S.textScale=Math.min(5,Math.max(1,+g("settings","textscale","3")||3));
+  S.cellScale=Math.min(5,Math.max(1,+g("settings","cellscale","3")||3));
+  S.overlay=Math.min(220,Math.max(15,+g("settings","overlay","70")||70));
+  S.setScale=Math.min(5,Math.max(1,+g("settings","setscale","3")||3));
+  S.bright=+g("settings","bright","0")||0;
+  S.contrast=+g("settings","contrast","0")||0;
+  S.clearApps=b01("settings","clearapps",true);
+  S.clearFolders=b01("settings","clearfolders",true);
+  S.hints=b01("settings","hints",true);
+  S.charge=b01("settings","charge",true);
+  S.preset=Math.min(6,Math.max(1,+g("settings","preset","1")||1));
+  S.theme=["default","windows","custom"].includes(g("settings","theme","default"))?g("settings","theme","default"):"default";
+  S.pal={
+    bg:g("theme","bg","0d0b12").replace("#",""),
+    fill:g("theme","fill","222034").replace("#",""),
+    accent:g("theme","accent","99e550").replace("#",""),
+    muted:g("theme","muted","6a8a4a").replace("#","")
+  };
+  for(let p=1;p<=6;p++){
+    const sec="preset"+p;
+    const name=g(sec,"name","P"+p);
+    const saved=g(sec,"saved","0")==="1";
+    const layout=emptyLayout();
+    for(const b of BANKS){
+      for(let i=1;i<=6;i++){
+        let cell=cellFrom(sec,b,i);
+        if(!cell.path){
+          const live=cellBank(b,i);
+          if(live.path && (p===S.preset || !saved)) cell=live;
+        }
+        layout[b][i-1]=cell;
+      }
+    }
+    if(!saved && countPaths(layout)===0){
+      for(const b of BANKS) for(let i=1;i<=6;i++) layout[b][i-1]=cellBank(b,i);
+    }
+    const thRaw=g(sec,"theme","");
+    const th=["default","windows","custom"].includes(thRaw)?thRaw:(S.theme);
+    const pal={
+      bg:(g(sec,"bg","")||S.pal.bg).replace("#",""),
+      fill:(g(sec,"fill","")||S.pal.fill).replace("#",""),
+      accent:(g(sec,"accent","")||S.pal.accent).replace("#",""),
+      muted:(g(sec,"muted","")||S.pal.muted).replace("#","")
+    };
+    const bright=+(g(sec,"bright","")!==""?g(sec,"bright",S.bright):S.bright)||0;
+    const contrast=+(g(sec,"contrast","")!==""?g(sec,"contrast",S.contrast):S.contrast)||0;
+    const kinds=defaultKinds();
+    for(const b of BANKS){
+      const def=KIND_DEF[b];
+      const v=String(g(sec,b+"_kind",def)).toLowerCase();
+      kinds[b]=(v==="app"||v==="folder"||v==="links")?v:def;
+    }
+    S.presets[p-1]={name,saved:saved||countPaths(layout)>0,layout,theme:th,pal,bright,contrast,kinds};
+  }
+  // Config load → same pipeline as AHK Load → SetPresetGroupData (slot pick after)
+  S.preset=Math.min(6,Math.max(1,S.preset|0));
+  applySkin(S.preset-1);
+  checkLostPaths(); // soft client-side; AHK heals FileExist on host load
+  let best=S.slot;
+  if(!S.layout[best] || !S.layout[best].some(c=>c.path)){
+    for(const b of BANKS){ if(S.layout[b].some(c=>c.path)){ best=b; break; } }
+  }
+  S.slot=best;
+  return countPaths(S.layout);
+}
+
+function serIni(){
+  const L=[];
+  const w=(s,k,v)=>L.push(k+"="+v);
+  L.push("[settings]");
+  w("s","holdMs",S.holdMs);
+  w("s","pauseInGame",S.pauseInGame?1:0);
+  w("s","manualMute",S.manualMute?1:0);
+  w("s","autostart",S.autostart?1:0);
+  w("s","scale",S.scale);
+  w("s","textScale",S.textScale);
+  w("s","cellScale",S.cellScale);
+  w("s","overlay",S.overlay);
+  w("s","setScale",S.setScale);
+  w("s","bright",S.bright);
+  w("s","contrast",S.contrast);
+  w("s","clearApps",S.clearApps?1:0);
+  w("s","clearFolders",S.clearFolders?1:0);
+  w("s","hints",S.hints?1:0);
+  w("s","charge",S.charge?1:0);
+  w("s","preset",S.preset);
+  w("s","theme",S.theme);
+  w("s","cfgFmt","utf8");
+  L.push("[theme]");
+  w("t","bg",S.pal.bg); w("t","fill",S.pal.fill); w("t","accent",S.pal.accent); w("t","muted",S.pal.muted);
+  storeSkin(S.preset-1);
+  S.presets[S.preset-1].saved=true;
+  for(const b of BANKS){
+    L.push("["+b+"]");
+    S.layout[b].forEach((c,i)=>{
+      w(b,(i+1)+"_label",c.label||"");
+      w(b,(i+1)+"_path",c.path||"");
+      w(b,(i+1)+"_tint",c.tint|0);
+    });
+  }
+  for(let p=1;p<=6;p++){
+    const pr=S.presets[p-1];
+    L.push("[preset"+p+"]");
+    w("p","name",pr.name||("P"+p));
+    w("p","saved",pr.saved?1:0);
+    w("p","theme",pr.theme||"default");
+    const pal=pr.pal||PAL_DEF;
+    w("p","bg",pal.bg); w("p","fill",pal.fill); w("p","accent",pal.accent); w("p","muted",pal.muted);
+    w("p","bright",pr.bright|0); w("p","contrast",pr.contrast|0);
+    const kinds=cloneKinds(pr.kinds||defaultKinds());
+    for(const b of BANKS) w("p",b+"_kind",kinds[b]);
+    const lay=pr.layout||emptyLayout();
+    for(const b of BANKS){
+      lay[b].forEach((c,i)=>{
+        w("p",b+(i+1)+"_label",c.label||"");
+        w("p",b+(i+1)+"_path",c.path||"");
+        w("p",b+(i+1)+"_tint",c.tint|0);
+      });
+    }
+  }
+  return L.join("\r\n")+"\r\n";
+}
+
+function idb(){
+  return new Promise((res,rej)=>{
+    const r=indexedDB.open("aw-futa-master",1);
+    r.onupgradeneeded=()=>r.result.createObjectStore("kv");
+    r.onsuccess=()=>res(r.result);
+    r.onerror=()=>rej(r.error);
+  });
+}
+async function idbGet(k){
+  try{ const db=await idb(); return await new Promise((res,rej)=>{ const q=db.transaction("kv").objectStore("kv").get(k); q.onsuccess=()=>res(q.result); q.onerror=()=>rej(q.error); }); }catch{ return null; }
+}
+async function idbSet(k,v){
+  try{ const db=await idb(); await new Promise((res,rej)=>{ const q=db.transaction("kv","readwrite").objectStore("kv").put(v,k); q.onsuccess=()=>res(); q.onerror=()=>rej(q.error); }); }catch{}
+}
+
+function isHttpMaster(){
+  return location.protocol==="http:" || location.protocol==="https:";
+}
+async function loadViaHttp(){
+  const r=await fetch("config.ini?ts="+Date.now(),{cache:"no-store"});
+  if(r.status===404){
+    S.connected=true; S.dirty=false;
+    document.getElementById("gate").style.display="none";
+    document.getElementById("conn").textContent="HTTP  "+location.host+"  (new ini)";
+    log("NEW  config.ini will be created on SAVE");
+    paint();
+    return;
+  }
+  if(!r.ok) throw new Error("HTTP "+r.status);
+  const buf=await r.arrayBuffer();
+  const u8=new Uint8Array(buf);
+  let raw;
+  if(u8.length>=2 && u8[0]===0xFF && u8[1]===0xFE) raw=new TextDecoder("utf-16le").decode(u8.subarray(2));
+  else if(u8.length>=3 && u8[0]===0xEF && u8[1]===0xBB && u8[2]===0xBF) raw=new TextDecoder("utf-8").decode(u8.subarray(3));
+  else raw=new TextDecoder("utf-8").decode(u8);
+  if(!/\[settings\]/i.test(raw) && !/\[preset/i.test(raw)) throw new Error("bad ini");
+  const binds=parseIni(raw);
+  S.connected=true; S.dirty=false;
+  document.getElementById("gate").style.display="none";
+  document.getElementById("conn").textContent="HTTP  "+location.host;
+  const acc=(S.presets[S.preset-1].pal&&S.presets[S.preset-1].pal.accent)||S.pal.accent;
+  log("LOAD  config.ini  P"+S.preset+"  "+S.presets[S.preset-1].name+"  binds "+binds+"  #"+acc+"  slot "+S.slot.toUpperCase());
+  paint();
+}
+async function saveViaHttp(text){
+  const bom=new Uint8Array([0xEF,0xBB,0xBF]);
+  const body=new Blob([bom,text],{type:"text/plain;charset=utf-8"});
+  const r=await fetch("config.ini",{method:"PUT",body,cache:"no-store"});
+  if(!r.ok) throw new Error("HTTP "+r.status);
+}
+
+async function readFileText(fh){
+  const buf=await (await fh.getFile()).arrayBuffer();
+  const u8=new Uint8Array(buf);
+  if(u8.length>=2 && u8[0]===0xFF && u8[1]===0xFE) return new TextDecoder("utf-16le").decode(u8.subarray(2));
+  if(u8.length>=2 && u8[0]===0xFE && u8[1]===0xFF) return new TextDecoder("utf-16be").decode(u8.subarray(2));
+  if(u8.length>=3 && u8[0]===0xEF && u8[1]===0xBB && u8[2]===0xBF) return new TextDecoder("utf-8").decode(u8.subarray(3));
+  let nulls=0; for(let i=1;i<Math.min(64,u8.length);i+=2) if(u8[i]===0) nulls++;
+  if(nulls>8) return new TextDecoder("utf-16le").decode(u8);
+  return new TextDecoder("utf-8").decode(u8);
+}
+async function folderHasProgram(dir){
+  // Accept Documents\AW_futaHotKey (config.ini). Reject the portable program folder (exe/ahk).
+  let hasExe=false, hasAhk=false, hasIni=false;
+  try{ await dir.getFileHandle("AW_futaHotKey.exe"); hasExe=true; }catch{}
+  try{ await dir.getFileHandle("AW_futaHotKey.ahk"); hasAhk=true; }catch{}
+  try{ await dir.getFileHandle("config.ini"); hasIni=true; }catch{}
+  if(hasExe || hasAhk) return ""; // program folder — not userdata
+  if(hasIni || (dir.name||"").toLowerCase()==="aw_futahotkey") return hasIni?"config.ini":"data-dir";
+  return "";
+}
+async function connect(){
+  if(!window.showDirectoryPicker){ log("NEED  Chrome  for OPEN DATA / SAVE AS"); return; }
+  try{
+    dirHandle=await window.showDirectoryPicker({mode:"readwrite"});
+    await idbSet("dir",dirHandle);
+    await loadDir();
+  }catch(e){ if(e&&e.name!=="AbortError") log("ERR  "+e.message); }
+}
+async function loadDir(){
+  if(!dirHandle) return;
+  try{
+    const perm=await dirHandle.requestPermission({mode:"readwrite"});
+    if(perm!=="granted"){ log("PERM  denied"); return; }
+  }catch(e){ log("PERM  "+(e&&e.message?e.message:e)); return; }
+  const marker=await folderHasProgram(dirHandle);
+  if(!marker){
+    log("ERR  pick Documents\\AW_futaHotKey (not the program folder) — got "+dirHandle.name);
+    document.getElementById("conn").textContent="WRONG  pick Documents data folder";
+    return;
+  }
+  let fh=null;
+  try{ fh=await dirHandle.getFileHandle("config.ini"); }
+  catch(e){
+    if(e&&e.name==="NotFoundError"){
+      S.connected=true; S.dirty=false;
+      document.getElementById("gate").style.display="none";
+      document.getElementById("conn").textContent="FOLDER  "+dirHandle.name+"  (new ini)";
+      log("NEW  config.ini will be created on SAVE");
+      paint();
+      return;
+    }
+    log("ERR  open config.ini  "+(e&&e.message?e.message:e));
+    return;
+  }
+  try{
+    const raw=await readFileText(fh);
+    if(!/\[settings\]/i.test(raw) && !/\[preset/i.test(raw)){
+      log("ERR  config.ini unreadable encoding or empty");
+      document.getElementById("conn").textContent="FOLDER  "+dirHandle.name+"  (bad ini)";
+      return;
+    }
+    const binds=parseIni(raw);
+    S.connected=true; S.dirty=false;
+    document.getElementById("gate").style.display="none";
+    document.getElementById("conn").textContent="FOLDER  "+dirHandle.name;
+    const acc=(S.presets[S.preset-1].pal&&S.presets[S.preset-1].pal.accent)||S.pal.accent;
+    log("LOAD  config.ini  P"+S.preset+"  "+S.presets[S.preset-1].name+"  binds "+binds+"  #"+acc+"  slot "+S.slot.toUpperCase());
+    paint();
+  }catch(e){
+    log("ERR  parse config.ini  "+(e&&e.message?e.message:e));
+  }
+}
+async function restoreDir(){
+  const h=await idbGet("dir");
+  if(!h) return;
+  dirHandle=h;
+  try{
+    const perm=await dirHandle.queryPermission({mode:"readwrite"});
+    if(perm==="granted") await loadDir();
+  }catch(e){ log("ERR  restore  "+(e&&e.message?e.message:e)); }
+}
+async function reloadIni(){
+  if(isHttpMaster()){
+    try{ await loadViaHttp(); log("RELOAD  http Documents"); return; }
+    catch(e){ log("ERR  reload http  "+(e&&e.message?e.message:e)); }
+  }
+  if(!dirHandle){ log("RELOAD  need OPEN DATA (Documents) or HTTP Master"); return; }
+  await loadDir();
+}
+
+async function save(){
+  storeSkin(S.preset-1);
+  S.presets[S.preset-1].saved=true;
+  const text=serIni();
+  if(isHttpMaster()){
+    try{
+      await saveViaHttp(text);
+      S.dirty=false; S.connected=true;
+      document.getElementById("saveHint").textContent="saved  Documents (live reload)";
+      log("SAVE  config.ini  ALL presets  → Documents via http");
+      try{ await fetch("reload",{method:"POST",cache:"no-store"}); }catch{}
+    }catch(e){
+      document.getElementById("saveHint").textContent="save failed — is Master-Host running?";
+      log("ERR  save http  "+(e&&e.message?e.message:e));
+    }
+    return;
+  }
+  if(!dirHandle){
+    document.getElementById("saveHint").textContent="OPEN DATA = Documents\\AW_futaHotKey  (or use tray Master http)";
+    log("SAVE  need OPEN DATA  Documents folder — never program folder");
+    return;
+  }
+  try{
+    const perm=await dirHandle.requestPermission({mode:"readwrite"});
+    if(perm!=="granted"){
+      document.getElementById("saveHint").textContent="allow write on Documents data folder";
+      log("PERM  allow write  then SAVE again");
+      return;
+    }
+    const marker=await folderHasProgram(dirHandle);
+    if(!marker){
+      document.getElementById("saveHint").textContent="refused — that is the program folder";
+      log("ERR  SAVE blocked into program folder — pick Documents\\AW_futaHotKey");
+      return;
+    }
+    const bom=new Uint8Array([0xEF,0xBB,0xBF]);
+    const payload=new Blob([bom,text],{type:"text/plain;charset=utf-8"});
+    const fh=await dirHandle.getFileHandle("config.ini",{create:true});
+    const w=await fh.createWritable();
+    await w.write(payload); await w.close();
+    S.dirty=false; S.connected=true;
+    document.getElementById("saveHint").textContent="saved  Documents data folder";
+    log("SAVE  config.ini  ALL presets  → data folder");
+  }catch(e){
+    document.getElementById("saveHint").textContent="save failed — re-OPEN DATA";
+    log("ERR  save  "+(e&&e.message?e.message:e));
+  }
+}
+
+async function saveAs(){
+  storeSkin(S.preset-1);
+  const text=serIni();
+  const bom=new Uint8Array([0xEF,0xBB,0xBF]);
+  const payload=new Blob([bom,text],{type:"text/plain;charset=utf-8"});
+  try{
+    if(window.showSaveFilePicker){
+      const fh=await window.showSaveFilePicker({
+        suggestedName:"AW_futaHotKey-config.ini",
+        types:[{description:"INI config",accept:{"text/plain":[".ini"]}}]
+      });
+      const w=await fh.createWritable();
+      await w.write(payload); await w.close();
+      log("SAVE AS  "+(fh.name||"file"));
+      document.getElementById("saveHint").textContent="saved as file";
+      return;
+    }
+  }catch(e){ if(e&&e.name==="AbortError") return; log("ERR  save as  "+(e&&e.message?e.message:e)); return; }
+  // fallback download
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(payload);
+  a.download="AW_futaHotKey-config.ini";
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+  log("SAVE AS  download");
+}
+
+async function loadFile(){
+  try{
+    let file=null;
+    if(window.showOpenFilePicker){
+      const [fh]=await window.showOpenFilePicker({
+        types:[{description:"INI config",accept:{"text/plain":[".ini"]}}],
+        multiple:false
+      });
+      file=await fh.getFile();
+    }else{
+      file=await new Promise((res,rej)=>{
+        const inp=document.createElement("input");
+        inp.type="file"; inp.accept=".ini,text/plain";
+        inp.onchange=()=>inp.files&&inp.files[0]?res(inp.files[0]):rej(new Error("cancelled"));
+        inp.click();
+      });
+    }
+    const buf=await file.arrayBuffer();
+    const u8=new Uint8Array(buf);
+    let raw;
+    if(u8.length>=3 && u8[0]===0xEF && u8[1]===0xBB && u8[2]===0xBF) raw=new TextDecoder("utf-8").decode(u8.subarray(3));
+    else if(u8.length>=2 && u8[0]===0xFF && u8[1]===0xFE) raw=new TextDecoder("utf-16le").decode(u8.subarray(2));
+    else raw=new TextDecoder("utf-8").decode(u8);
+    if(!/\[settings\]/i.test(raw) && !/\[preset/i.test(raw)) throw new Error("bad ini");
+    const binds=parseIni(raw);
+    S.connected=true; S.dirty=true;
+    document.getElementById("gate").style.display="none";
+    applyTheme(); paint();
+    document.getElementById("saveHint").textContent="loaded file — SAVE to apply";
+    log("LOAD FILE  "+(file.name||"ini")+"  binds "+binds+"  → press SAVE");
+  }catch(e){
+    if(e&&e.name==="AbortError") return;
+    log("ERR  load file  "+(e&&e.message?e.message:e));
+  }
+}
+
+async function allData(){
+  // persist entire state to SoT, then download a timestamped full backup
+  await save();
+  storeSkin(S.preset-1);
+  const text=serIni();
+  const bom=new Uint8Array([0xEF,0xBB,0xBF]);
+  const payload=new Blob([bom,text],{type:"text/plain;charset=utf-8"});
+  const stamp=new Date().toISOString().replace(/[:.]/g,"-").slice(0,19);
+  const name="AW_futaHotKey-ALLDATA-"+stamp+".ini";
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(payload);
+  a.download=name;
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  log("ALL DATA  SoT saved + backup "+name);
+  document.getElementById("saveHint").textContent="all data saved + backup";
+}
+
+
+function stem(p){
+  if(!p) return "empty";
+  const s=p.replace(/\\/g,"/").split("/").pop()||p;
+  return s.replace(/\.(exe|lnk|bat|cmd)$/i,"");
+}
+function letters(s){ return (s||"?").replace(/[^A-Za-z0-9]/g,"").slice(0,2).toUpperCase()||"?"; }
+
+function paintPresets(){
+  const box=document.getElementById("pnums");
+  box.innerHTML="";
+  for(let i=1;i<=6;i++){
+    const b=document.createElement("button");
+    b.className="pnum"+(S.preset===i?" on":"");
+    const acc=(S.presets[i-1].pal&&S.presets[i-1].pal.accent)||"99e550";
+    b.innerHTML=(i===1?".1":(i===6?"6.":String(i)))+'<i class="dot" style="background:#'+acc+'"></i>';
+    b.title=S.presets[i-1].name;
+    b.onclick=()=>switchP(i);
+    box.appendChild(b);
+  }
+  document.getElementById("pname").value=S.presets[S.preset-1].name;
+}
+function switchP(n){
+  if(n===S.preset) return;
+  const wasDirty=S.dirty;
+  storeSkin(S.preset-1);
+  edit=null;
+  document.getElementById("edit").classList.remove("show");
+  setPresetGroupData(n); // store → kinds → paths → checkLost → draw
+  S.dirty=wasDirty;
+  document.getElementById("saveHint").textContent=S.dirty?"unsaved":(S.connected?"saved":"not connected");
+  log("PRESET  "+(n===1?".1":(n===6?"6.":n))+"  "+S.presets[n-1].name+"  "+S.theme);
+}
+
+function paintCluster(){
+  document.querySelectorAll(".key").forEach(el=>{
+    const k=el.getAttribute("data-k");
+    el.classList.toggle("on", k===S.slot);
+    el.classList.toggle("hot", k==="q" && false);
+    const c=el.querySelector(".c");
+    if(c && BANKS.includes(k)) c.textContent=capOf(k);
+  });
+}
+function paintGrid(){
+  const bank=S.slot;
+  document.getElementById("phead").textContent=bank.toUpperCase()+"  "+capOf(bank);
+  const g=document.getElementById("grid");
+  const panel=document.getElementById("panel");
+  g.innerHTML="";
+  const kind=kindOf(bank);
+  g.classList.toggle("links", kind==="links");
+  panel.classList.toggle("links", kind==="links");
+  S.layout[bank].forEach((c,idx)=>{
+    const i=idx+1;
+    const empty=!c.path;
+    if(kind==="links"){
+      const el=document.createElement("div");
+      el.className="linkrow"+(empty?" empty":"")+(edit&&edit.b===bank&&edit.i===i?" sel":"");
+      const name=empty?"empty":(c.label||c.path);
+      el.innerHTML=`<span class="n">${i}</span><div class="lab">"${esc(name)}"</div>
+        <button class="trash" type="button" data-del="${i}" title="Hold 1.5s to delete">${TRASH}</button>
+        <div class="hbar"></div>`;
+      el.addEventListener("click",e=>{
+        if(e.target.closest(".trash")) return;
+        startEdit(bank,i);
+      });
+      const tr=el.querySelector(".trash");
+      tr.addEventListener("pointerdown",e=>{ e.preventDefault(); e.stopPropagation(); beginHold(el,bank,i); });
+      tr.addEventListener("pointerup",endHold);
+      tr.addEventListener("pointerleave",endHold);
+      tr.addEventListener("pointercancel",endHold);
+      g.appendChild(el);
+      return;
+    }
+    const el=document.createElement("div");
+    el.className="cell"+(empty?" empty":"")+(edit&&edit.b===bank&&edit.i===i?" sel":"");
+    const name=empty?"empty":(c.label||stem(c.path));
+    let thumb="";
+    if(kind==="folder"){
+      const ti=(c.tint%6+6)%6;
+      const body=empty?"#2e2c42":"#"+BODY[ti];
+      const tab=empty?"#3a3848":"#"+TAB[ti];
+      thumb=`<div class="thumb"><div class="fold" style="--body:${body};--tab:${tab}"><i class="tab"></i><i class="body"></i></div></div>`;
+    }else{
+      thumb=`<div class="thumb"><div class="appmark">${empty?"?":letters(name)}</div></div>`;
+    }
+    el.innerHTML=`<span class="n">${i}</span>${thumb}<div class="lab">${esc(name)}</div>
+      <button class="trash" type="button" data-del="${i}" title="Hold 1.5s to delete">${TRASH}</button>
+      <div class="hbar"></div>`;
+    el.addEventListener("click",e=>{
+      if(e.target.closest(".trash")) return;
+      startEdit(bank,i);
+    });
+    const tr=el.querySelector(".trash");
+    tr.addEventListener("pointerdown",e=>{ e.preventDefault(); e.stopPropagation(); beginHold(el,bank,i); });
+    tr.addEventListener("pointerup",endHold);
+    tr.addEventListener("pointerleave",endHold);
+    tr.addEventListener("pointercancel",endHold);
+    g.appendChild(el);
+  });
+}
+function esc(s){
+  return String(s).replace(/[&<>"']/g, ch => {
+    if(ch==="&") return "\u0026amp;";
+    if(ch==="<") return "\u0026lt;";
+    if(ch===">") return "\u0026gt;";
+    if(ch==='"') return "\u0026quot;";
+    return "\u0026#39;";
+  });
+}
+
+function startEdit(b,i){
+  const c=S.layout[b][i-1];
+  edit={b,i,label:c.label,path:c.path,tint:c.tint,orig:{...c}};
+  document.getElementById("edit").classList.add("show");
+  const links=kindOf(b)==="links";
+  const epath=document.getElementById("epath");
+  epath.style.display=links?"block":"none";
+  document.getElementById("ename").placeholder=links?"TITLE":"NAME";
+  epath.placeholder="URL";
+  document.getElementById("ename").value=links?(c.label||""):(c.label||stem(c.path));
+  epath.value=links?(c.path||""):"";
+  paintTints();
+  paintGrid();
+  document.getElementById("ename").focus();
+}
+function paintTints(){
+  const box=document.getElementById("tints");
+  box.innerHTML="";
+  if(!edit) return;
+  if(kindOf(edit.b)!=="folder" || !S.layout[edit.b][edit.i-1].path){
+    box.style.display="none"; return;
+  }
+  box.style.display="flex";
+  BODY.forEach((hex,n)=>{
+    const s=document.createElement("button");
+    s.className="sw"+( (S.layout[edit.b][edit.i-1].tint%6)===n ?" on":"");
+    s.type="button"; s.style.background="#"+hex;
+    s.onclick=()=>{ S.layout[edit.b][edit.i-1].tint=n; markDirty(); paintGrid(); paintTints(); log("TINT  "+edit.b.toUpperCase()+edit.i); };
+    box.appendChild(s);
+  });
+}
+function applyEdit(){
+  if(!edit) return;
+  const c=S.layout[edit.b][edit.i-1];
+  const links=kindOf(edit.b)==="links";
+  c.label=document.getElementById("ename").value.trim();
+  if(links){
+    const u=normUrl(document.getElementById("epath").value);
+    c.path=u;
+    log("LINK  "+edit.b.toUpperCase()+edit.i+"  "+(c.label||c.path||"(empty)"));
+  }else{
+    log("NAME  "+edit.b.toUpperCase()+edit.i+"  "+(c.label||stem(c.path)));
+  }
+  S.presets[S.preset-1].layout=cloneL(S.layout);
+  markDirty();
+  edit=null;
+  document.getElementById("edit").classList.remove("show");
+  document.getElementById("epath").style.display="none";
+  paintGrid();
+}
+function cancelEdit(){
+  if(!edit) return;
+  S.layout[edit.b][edit.i-1]={...edit.orig};
+  edit=null;
+  document.getElementById("edit").classList.remove("show");
+  document.getElementById("epath").style.display="none";
+  paintGrid();
+}
+
+function beginHold(el,b,i){
+  endHold();
+  const bar=el.querySelector(".hbar");
+  const t0=performance.now();
+  hold={el,b,i,bar,raf:0};
+  const step=(now)=>{
+    if(!hold) return;
+    const p=Math.min(1,(now-t0)/1500);
+    bar.style.width=(p*100)+"%";
+    if(p>=1){ const bb=hold.b,ii=hold.i; endHold(); delCell(bb,ii); return; }
+    hold.raf=requestAnimationFrame(step);
+  };
+  hold.raf=requestAnimationFrame(step);
+}
+function endHold(){
+  if(!hold) return;
+  cancelAnimationFrame(hold.raf);
+  hold.bar.style.width="0";
+  hold=null;
+}
+function delCell(b,i){
+  const c=S.layout[b][i-1];
+  c.path=""; c.label=""; c.tint=0;
+  if(edit&&edit.b===b&&edit.i===i){ edit=null; document.getElementById("edit").classList.remove("show"); }
+  markDirty();
+  log("CLEAR  "+b.toUpperCase()+i);
+  paintGrid();
+}
+
+function slider(el, get, set, fmt){
+  const knob=el.querySelector("i");
+  const move=(t)=>{ t=Math.max(0,Math.min(1,t)); set(t); knob.style.left=(t*100)+"%"; fmt(); markDirty(); };
+  const fromEvt=(e)=>{ const r=el.getBoundingClientRect(); move((e.clientX-r.left)/r.width); };
+  el.onpointerdown=e=>{ e.preventDefault(); fromEvt(e);
+    const up=()=>{ window.removeEventListener("pointermove",fromEvt); window.removeEventListener("pointerup",up); };
+    window.addEventListener("pointermove",fromEvt); window.addEventListener("pointerup",up);
+  };
+  el._sync=()=>{ const t=get(); knob.style.left=(t*100)+"%"; fmt(); };
+}
+
+function paintSettings(){
+  const hc=document.getElementById("holdChips");
+  hc.innerHTML="";
+  [500,1000,1500,2000].forEach(ms=>{
+    const b=document.createElement("button");
+    b.className="chip"+(S.holdMs===ms?" on":""); b.type="button"; b.textContent=ms;
+    b.onclick=()=>{ S.holdMs=ms; markDirty(); paintSettings(); };
+    hc.appendChild(b);
+  });
+  const gen=document.getElementById("genChecks");
+  gen.innerHTML="";
+  [["pauseInGame","pause in game"],["manualMute","mute"],["autostart","start with Windows"],["hints","HINTS"]].forEach(([k,lab])=>{
+    const on=S[k];
+    const b=document.createElement("button");
+    b.className="chip"; b.type="button";
+    b.textContent=(k==="hints"?(on?"[x]  ":"[ ]  "):"")+lab+(k==="hints"?"":("  "+(on?"ON":"OFF")));
+    b.onclick=()=>{ S[k]=!S[k]; markDirty(); paintSettings(); };
+    gen.appendChild(b);
+  });
+  document.getElementById("chkCharge").textContent=S.charge?"[x]  HOLD PROCESS":"[ ]  HOLD PROCESS";
+  document.getElementById("chkApps").textContent=S.clearApps?"[x]  APPS":"[ ]  APPS";
+  document.getElementById("chkFolds").textContent=S.clearFolders?"[x]  FOLDERS":"[ ]  FOLDERS";
+  const td=document.getElementById("themeDots");
+  td.innerHTML="";
+  ["default","windows","custom"].forEach(n=>{
+    const b=document.createElement("button");
+    b.className="chip"+(S.theme===n?" on":""); b.type="button";
+    b.textContent=(S.theme===n?"● ":"○ ")+n;
+    b.onclick=()=>{ S.theme=n; if(n==="default") S.pal=clonePal(PAL_DEF); if(n==="windows") S.pal={...PAL_DEF,accent:"0078d4",muted:"3a6ea5"}; markDirty(); applyTheme(); paint(); };
+    td.appendChild(b);
+  });
+  const sw=document.getElementById("swatches");
+  sw.innerHTML="";
+  ["bg","fill","accent","muted"].forEach(k=>{
+    const row=document.createElement("div");
+    row.className="swatchrow";
+    const can=S.theme==="custom"||(S.theme==="default"&&(k==="accent"||k==="muted"));
+    row.innerHTML=`<span>${k.toUpperCase()}</span><div class="bar" style="background:#${S.pal[k]};color:#0d0b12">${S.pal[k]}${can?'<input type="color" value="#'+S.pal[k]+'">':''}</div>`;
+    const inp=row.querySelector("input");
+    if(inp) inp.oninput=()=>{ S.pal[k]=inp.value.slice(1); S.theme="custom"; markDirty(); applyTheme(); paint(); };
+    sw.appendChild(row);
+  });
+  document.querySelectorAll(".slider").forEach(el=>el._sync&&el._sync());
+}
+
+function paint(){
+  applyTheme();
+  paintPresets();
+  paintCluster();
+  paintGrid();
+  paintSettings();
+  document.getElementById("saveHint").textContent=S.dirty?"unsaved":(S.connected?"saved":"not connected");
+}
+
+function convertBank(b){
+  if(!BANKS.includes(b)) return;
+  // Convert = cycle folder → app → links → folder; clear cells; stay on same preset pipeline data
+  const cur=kindOf(b);
+  const next=cur==="folder"?"app":(cur==="app"?"links":"folder");
+  S.kinds[b]=normKind(next);
+  S.layout[b].forEach(c=>{ c.path=""; c.label=""; c.tint=0; });
+  S.presets[S.preset-1].layout=cloneL(S.layout);
+  S.presets[S.preset-1].kinds=cloneKinds(S.kinds);
+  if(edit&&edit.b===b){ edit=null; document.getElementById("edit").classList.remove("show"); }
+  markDirty();
+  S.slot=b;
+  log("CONVERT  "+b.toUpperCase()+"  "+capOf(b));
+  drawBanksUi();
+}
+document.getElementById("cluster").addEventListener("click",e=>{
+  const cvt=e.target.closest(".cvt");
+  if(cvt){ convertBank(cvt.getAttribute("data-cvt")); return; }
+  const k=e.target.closest(".key"); if(!k) return;
+  const id=k.getAttribute("data-k");
+  if(id==="q"){ log("Q  use 1-6 above for presets"); return; }
+  if(id==="~"){ log("~  links: clipboard URL · folder/app: REC in Windows HUD"); return; }
+  S.slot=id; edit=null; document.getElementById("edit").classList.remove("show");
+  paintCluster(); paintGrid();
+});
+document.getElementById("pname").addEventListener("input",e=>{
+  S.presets[S.preset-1].name=e.target.value.slice(0,24);
+  markDirty();
+});
+document.getElementById("pname").addEventListener("change",()=>log("PRESET  name  "+S.presets[S.preset-1].name));
+document.getElementById("ok").onclick=applyEdit;
+document.getElementById("cancel").onclick=cancelEdit;
+document.getElementById("ename").addEventListener("keydown",e=>{ if(e.key==="Enter") applyEdit(); if(e.key==="Escape") cancelEdit(); });
+document.getElementById("epath").addEventListener("keydown",e=>{ if(e.key==="Enter") applyEdit(); if(e.key==="Escape") cancelEdit(); });
+document.getElementById("btnFolder").onclick=connect;
+document.getElementById("btnReload").onclick=()=>reloadIni();
+document.getElementById("btnFolder2").onclick=connect;
+document.getElementById("btnSave").onclick=save;
+document.getElementById("btnSave2").onclick=save;
+document.getElementById("btnSaveAs").onclick=saveAs;
+document.getElementById("btnSaveAs2").onclick=saveAs;
+document.getElementById("btnLoadFile").onclick=loadFile;
+document.getElementById("btnLoadFile2").onclick=loadFile;
+document.getElementById("btnAllData").onclick=allData;
+document.getElementById("tabs").onclick=e=>{
+  const t=e.target.closest("[data-tab]"); if(!t) return;
+  tab=t.getAttribute("data-tab");
+  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x===t));
+  document.querySelectorAll(".pane").forEach(x=>x.classList.toggle("on",x.getAttribute("data-pane")===tab));
+};
+document.getElementById("chkCharge").onclick=()=>{ S.charge=!S.charge; markDirty(); paintSettings(); };
+document.getElementById("chkApps").onclick=()=>{ S.clearApps=!S.clearApps; markDirty(); paintSettings(); };
+document.getElementById("chkFolds").onclick=()=>{ S.clearFolders=!S.clearFolders; markDirty(); paintSettings(); };
+document.getElementById("themeReset").onclick=()=>{ S.pal=clonePal(PAL_DEF); S.theme="default"; S.bright=0; S.contrast=0; markDirty(); applyTheme(); paint(); log("RESET  theme  P"+S.preset); };
+document.getElementById("btnCopyLog").onclick=()=>{ navigator.clipboard.writeText(S.logs.join("\n")); log("COPY  log"); };
+function clearCurrentPresetBinds(){
+  for(const b of BANKS){
+    S.layout[b].forEach(c=>{ c.path=""; c.label=""; c.tint=0; });
+  }
+  S.presets[S.preset-1].layout=cloneL(S.layout);
+  if(edit){ edit=null; document.getElementById("edit").classList.remove("show"); }
+  markDirty(); paintGrid();
+  log("CLEAR  preset  "+(S.preset===1?".1":(S.preset===6?"6.":S.preset))+"  binds only");
+}
+document.getElementById("btnClearPreset").onclick=()=>clearCurrentPresetBinds();
+document.getElementById("btnClear").onclick=()=>{
+  for(const b of BANKS){
+    if(kindOf(b)==="app"&&!S.clearApps) continue;
+    if(kindOf(b)==="links"&&!S.clearApps) continue;
+    if(kindOf(b)==="folder"&&!S.clearFolders) continue;
+    S.layout[b].forEach(c=>{ c.path=""; c.label=""; c.tint=0; });
+  }
+  S.presets[S.preset-1].layout=cloneL(S.layout);
+  markDirty(); paintGrid(); log("CLEAR  binds");
+};
+document.getElementById("btnReset").onclick=()=>{
+  S.holdMs=1000; S.pauseInGame=true; S.manualMute=false; S.autostart=true;
+  S.scale=4; S.textScale=4; S.cellScale=4; S.overlay=70; S.setScale=4;
+  S.bright=0; S.contrast=0; S.hints=true; S.charge=true; S.theme="default"; S.pal={...PAL_DEF};
+  markDirty(); applyTheme(); paintSettings(); log("RESET  settings  binds kept");
+};
+
+slider(document.getElementById("holdSl"),
+  ()=>(S.holdMs-300)/2700,
+  t=>{ S.holdMs=Math.round((300+t*2700)/50)*50; },
+  ()=>document.getElementById("holdLbl").textContent="HOLD "+S.holdMs+" ms");
+function scGet(key){ return (S[key]-1)/4; }
+function scSet(key,t){ S[key]=Math.min(5,Math.max(1,Math.round(t*4)+1)); }
+slider(document.getElementById("scSl"),()=>scGet("scale"),t=>scSet("scale",t),()=>document.getElementById("scLbl").textContent="OVERALL SCALE "+SLBL[S.scale-1]+"%");
+slider(document.getElementById("txSl"),()=>scGet("textScale"),t=>scSet("textScale",t),()=>document.getElementById("txLbl").textContent="TEXT SCALE "+SLBL[S.textScale-1]+"%");
+slider(document.getElementById("clSl"),()=>scGet("cellScale"),t=>scSet("cellScale",t),()=>document.getElementById("clLbl").textContent="CELL / THUMB SCALE "+SLBL[S.cellScale-1]+"%");
+slider(document.getElementById("ovSl"),()=>(S.overlay-15)/205,t=>{ S.overlay=Math.round(15+t*205); },()=>document.getElementById("ovLbl").textContent="OVERLAY "+S.overlay);
+slider(document.getElementById("swSl"),()=>scGet("setScale"),t=>scSet("setScale",t),()=>document.getElementById("swLbl").textContent="SETTINGS WINDOW "+SLBL[S.setScale-1]+"%");
+slider(document.getElementById("brSl"),()=>(S.bright+50)/100,t=>{ S.bright=Math.round((t*100-50)/10)*10; },()=>document.getElementById("brLbl").textContent="BRIGHTNESS "+(S.bright>=0?"+":"")+S.bright);
+slider(document.getElementById("ctSl"),()=>(S.contrast+50)/100,t=>{ S.contrast=Math.round((t*100-50)/10)*10; },()=>document.getElementById("ctLbl").textContent="CONTRAST "+(S.contrast>=0?"+":"")+S.contrast);
+
+paint();
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden) return;
+  if(isHttpMaster() && S.connected) loadViaHttp().catch(()=>{});
+  else if(S.connected && dirHandle) reloadIni();
+});
+(async()=>{
+  if(isHttpMaster()){
+    try{
+      await loadViaHttp();
+      return;
+    }catch(e){
+      log("ERR  http load  "+(e&&e.message?e.message:e)+"  — fallback OPEN DATA");
+    }
+  }
+  await restoreDir();
+  if(!S.connected) log("MASTER  open via tray / _fTools\\Open-Master.bat or OPEN DATA");
+})();
+})();
+</script>
+</body>
+</html>
